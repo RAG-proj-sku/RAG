@@ -9,16 +9,16 @@ You can download official compose.yml
 '''
 and add temp folder in volumes.
 '''md
-x-airflow-common:
-  volumes:
-    - ${AIRFLOW_PROJ_DIR:-.}/temp:/opt/airflow/temp
+ x-airflow-common:
+   volumes:
+     - ${AIRFLOW_PROJ_DIR:-.}/temp:/opt/airflow/temp
 '''
 
 In the Project-folder, creates some directories in folder.
 These folder will share data between local and container.
 '''md
-mkdir -p ./dags ./logs ./plugins ./config ./temp
-echo -e "AIRFLOW_UID=$(id -u)" > .env
+ mkdir -p ./dags ./logs ./plugins ./config ./temp
+ echo -e "AIRFLOW_UID=$(id -u)" > .env
 '''
 
 If you dont create folders, folders will root user ownership.
@@ -27,12 +27,12 @@ And need to create .env for uid. It will notice your uid and get permisson.
 # Start Airflow
 First time you should airflow init, for database migrations and create the first user account.
 '''md
-docker-compose up airflow-init
+ docker-compose up airflow-init
 '''
 
 After you init airflow, you can run airflow with
 '''md
-docker-compose up
+ docker-compose up
 '''
 
 <br><br>
@@ -45,16 +45,16 @@ docker-compose.yaml을 폴더로 다운로드.
 '''
 그후 temp를 volumes에 넣어준다.
 '''md
-x-airflow-common:
-  volumes:
-    - ${AIRFLOW_PROJ_DIR:-.}/temp:/opt/airflow/temp
+ x-airflow-common:
+   volumes:
+     - ${AIRFLOW_PROJ_DIR:-.}/temp:/opt/airflow/temp
 '''
 
 프로젝트 폴더에서, 몇개의 폴더를 만들어준다.
 이 폴더들은 볼륨폴더들로 컨테이너와 로컬을 동기화 시켜준다.
 '''md
-mkdir -p ./dags ./logs ./plugins ./config ./temp
-echo -e "AIRFLOW_UID=$(id -u)" > .env
+ mkdir -p ./dags ./logs ./plugins ./config ./temp
+ echo -e "AIRFLOW_UID=$(id -u)" > .env
 '''
 
 폴더를 생성하지 않고 실행하면 로컬에서 자동으로 만들어 주는데, 그러면 권한이 root로 되서 권한오류가 뜬다.
@@ -64,11 +64,11 @@ echo -e "AIRFLOW_UID=$(id -u)" > .env
 # Airflow 시작
 처음 실행할때 init으로 DB초기화를 해준다.
 '''md
-docker-compose up airflow-init
+ docker-compose up airflow-init
 '''
 
 한번 초기화를 하면, 다음에 실행할때는 up으로 실행이 가능하다.
 '''md
-docker-compose up
+ docker-compose up
 '''
 
