@@ -24,7 +24,6 @@ echo -e "AIRFLOW_UID=$(id -u)" > .env
 If you dont create folders, folders will root user ownership.
 And need to create .env for uid. It will notice your uid and get permisson.
 
-<br><br>
 # Start Airflow
 First time you should airflow init, for database migrations and create the first user account.
 '''md
@@ -36,7 +35,7 @@ After you init airflow, you can run airflow with
 docker-compose up
 '''
 
-
+<br><br>
 ### 프로젝트 폴더를 만들고 해당 폴더로 이동.
 docker-compose.yaml을 폴더로 다운로드.
 
