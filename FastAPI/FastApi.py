@@ -10,3 +10,5 @@ def test():
     llm = ChatOpenAI(model=os.environ.get("Model_name"))
     response = llm.invoke("2+3이 뭐야?")
     return response.content
+    
+# uvicorn FastAPI:app --reload --port 8080
