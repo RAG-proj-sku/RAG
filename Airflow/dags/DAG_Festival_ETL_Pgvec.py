@@ -69,8 +69,6 @@ def ETL_pgvec():
     @task(task_id="embedding_and_insert_into_pgvec", depends_on_past=True)
     def embedding_and_insert(task_instance):
         from langchain_openai import OpenAIEmbeddings
-        from dotenv import load_dotenv
-        load_dotenv()
         #docker-compose.yml에 env확인
 
         def get_embedding(text):
@@ -130,7 +128,7 @@ def ETL_pgvec():
 
     Conn_pgvec_task = conn_pgvec(conn_id=PGVECTOR_CONN_ID)
     #embedding_and_insert_task = embedding_and_insert(conn_id = PGVECTOR_CONN_ID)
-    
+
     read_json() >> download_csv_task() >> Transform() >> Conn_pgvec_task >> embedding_and_insert()
 
 dag_instance = ETL_pgvec()

@@ -1,8 +1,6 @@
 import subprocess
 from datetime import datetime
 import os
-from dotenv import load_dotenv
-load_dotenv()
 
 def backup(list):
     subprocess.run(["mkdir", "-p", "temp/DB/pgvec"])
