@@ -1,2 +1,2 @@
 apache-airflow-providers-pgvector[common.sql]
-langchain
+langchain_openai
