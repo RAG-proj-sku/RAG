@@ -1,8 +1,8 @@
 {
-    "festival":{
-        "create_table": "CREATE TABLE IF NOT EXISTS Festival_embeddings (id SERIAL PRIMARY KEY, 축제명 TEXT, 축제내용 TEXT, 개최장소 TEXT, 축제시작일자 TEXT, 축제종료일자 TEXT, 전화번호 TEXT, 홈페이지주소 TEXT, 소재지도로명주소 TEXT, 위도 TEXT, 경도 TEXT, 축제명_vector vector(512), 축제내용_vector vector(512), 개최장소_vector vector(512));",
-        "insert_query": "INSERT INTO festival_embeddings (축제명, 축제내용, 개최장소, 축제시작일자, 축제종료일자, 전화번호, 홈페이지주소, 소재지도로명주소, 위도, 경도, 축제명_vector, 축제내용_vector, 개최장소_vector) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
-        "check_query" : "SELECT COUNT(*) FROM festival_embeddings WHERE 축제명 = %s AND 축제시작일자 = %s",
-        "insert_row" : "row['축제명'], row['축제내용'], row['개최장소'], row['축제시작일자'], row['축제종료일자'], row['전화번호'], row['홈페이지주소'], row['소재지도로명주소'], row['위도'], row['경도'], name_vector, description_vector, venue_vector"
+    "festival": {
+        "create_table": "CREATE TABLE IF NOT EXISTS festival_embeddings (id SERIAL PRIMARY KEY, 축제명 TEXT, 축제내용 TEXT, 개최장소 TEXT, 축제시작일자 TEXT, 축제종료일자 TEXT, 전화번호 TEXT, 홈페이지주소 TEXT, 소재지도로명주소 TEXT, 축제명_vector vector(512), 축제내용_vector vector(512), 개최장소_vector vector(512), 좌표_vector vector(2));",
+        "insert_query": "INSERT INTO festival_embeddings (축제명, 축제내용, 개최장소, 축제시작일자, 축제종료일자, 전화번호, 홈페이지주소, 소재지도로명주소, 축제명_vector, 축제내용_vector, 개최장소_vector, 좌표_vector) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s);",
+        "check_query": "SELECT COUNT(*) FROM festival_embeddings WHERE 축제명 = %s AND 축제시작일자 = %s;",
+        "insert_row": "row['축제명'], row['축제내용'], row['개최장소'], row['축제시작일자'], row['축제종료일자'], row['전화번호'], row['홈페이지주소'], row['소재지도로명주소'], name_vector, description_vector, venue_vector, cord_vector"
     }
 }

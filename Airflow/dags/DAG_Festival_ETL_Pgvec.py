@@ -72,7 +72,7 @@ def ETL_pgvec():
         #docker-compose.yml에 env확인
 
         def get_embedding(text):
-            openai_api_key = os.environ.get("OPENAI_API_KEY")
+            # openai_api_key = os.environ.get("OPENAI_API_KEY")
             embeddings = OpenAIEmbeddings(model="text-embedding-3-small",dimensions="512")
             response = embeddings.embed_query(text)
             return response
@@ -106,6 +106,7 @@ def ETL_pgvec():
                     name_vector = get_embedding(row["축제명"])
                     description_vector = get_embedding(row["축제내용"])
                     venue_vector = get_embedding(row["개최장소"])
+                    cord_vector = [row["위도"], row["경도"]]
                     rows_to_insert.append((sql_data['insert_row']))
                     added_count += 1
 
