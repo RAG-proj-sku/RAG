@@ -49,6 +49,8 @@ def ETL_pgvec():
             for row in csvreader:
                 if datetime.now().date() < datetime.strptime(row["축제종료일자"], "%Y-%m-%d").date():
                     new_row = {header: row[header] for header in want_remain if header in row}
+                    if not new_row.get('소재지도로명주소') and '소재지지번주소' in row:
+                        new_row['소재지도로명주소'] = row['소재지지번주소']
                     res.append(new_row)
 
         output = "/opt/airflow/temp/Festival_res.csv"
@@ -68,7 +70,7 @@ def ETL_pgvec():
 
     @task(task_id="embedding_and_insert_into_pgvec", depends_on_past=True)
     def embedding_and_insert(task_instance):
-        from langchain_openai import OpenAIEmbeddings
+        from langchain_openai import OpenAIEmbeddings, ChatOpenAI
         #docker-compose.yml에 env확인
 
         def get_embedding(text):
@@ -76,6 +78,19 @@ def ETL_pgvec():
             embeddings = OpenAIEmbeddings(model="text-embedding-3-small",dimensions="512")
             response = embeddings.embed_query(text)
             return response
+        
+        def get_cord(location):
+            from langchain_core.prompts import PromptTemplate
+            import os
+            llm = ChatOpenAI(model=os.environ.get("Model_name"))
+            template = """
+            Please provide the latitude and longitude for a given location.
+            Format only latitude, longitude. Not any message.
+            location = {location}
+            """
+            formatted_prompt = PromptTemplate(template=template, input_variables=["location"]).format(location=location)
+            str = llm.invoke(formatted_prompt).content.split(",")
+            return [str[0].strip(), str[1].strip()]
 
         file_path =  task_instance.xcom_pull(task_ids='Transform')['transfromed_file']
 
@@ -98,21 +113,24 @@ def ETL_pgvec():
             for row in csvreader:
                 festival_name = row["축제명"]
                 festival_start_date = row["축제시작일자"]
-
                 cursor.execute(sql_data['check_query'], (festival_name, festival_start_date))
-                # 중복 확인
                 if cursor.fetchone()[0] == 0:
                     # When check duplicates query return 0, do embed.
                     name_vector = get_embedding(row["축제명"])
                     description_vector = get_embedding(row["축제내용"])
                     venue_vector = get_embedding(row["개최장소"])
-                    cord_vector = [row["위도"], row["경도"]]
-                    rows_to_insert.append((sql_data['insert_row']))
+                    #The cord(latitude, longitude) are blank, get cord with gpt
+                    if row["위도"]=="":
+                        cord = get_cord(row["소재지도로명주소"])
+                        row["위도"] = cord[0]
+                        row["경도"] = cord[1]
+                    rows_to_insert.append(eval(sql_data['insert_row']))
                     added_count += 1
 
                     if added_count % 10 == 0:
                         insert_query = sql_data['insert_query']
                         cursor.executemany(insert_query, rows_to_insert)
+                        print(insert_query,rows_to_insert)
                         conn.commit()
                         rows_to_insert = []
             if rows_to_insert:
