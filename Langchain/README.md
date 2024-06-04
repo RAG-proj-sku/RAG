@@ -12,6 +12,10 @@ DB_NAME = 'DB_NAME'
 DB_USER = 'DB_ID'
 DB_PASSWORD = 'DB_PW'
 ```
+## Redis
+```yaml
+REDIS_URL = 'REDIS_URL'
+```
 
 ### How to use
 Run Langchain_recomm_festi.py
@@ -25,4 +29,7 @@ Test conn with pgvec <br><br>
 - Get coord of location with langchain using prompt.<br>
 - Determine if a question is related to a festival.<br>
 - Extracting the info we need with langchain using prompt.<br>
-- Generate a recommendation.
+- Generate a recommendation.<br>
+
+24.06.04<br>
+Test_chat_history - 채팅 내역을 limit.
