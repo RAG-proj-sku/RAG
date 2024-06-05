@@ -1,5 +1,9 @@
 from datetime import datetime
 
+from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
+from langchain_core.prompts import ChatPromptTemplate
+
+
 def get_cord_prompt():
     return"""
 Please provide the latitude and longitude for a given location.
@@ -51,6 +55,33 @@ And output should be below format.
 {num}. Event name
 recommendation for event information
 """
+
+def recommend_event_prompt_Chatprompt(e):
+    prompt = ChatPromptTemplate.from_messages([
+        SystemMessage(
+            content="You are an assistant who will provide a detailed and engaging recommendation for the given event information."
+                    "Based on the given information, I will craft an engaging recommendation that will spark interest in the potential attendee."
+                    "The output will be in Korean and no more than 300 tokens."
+                    "If num is given, enter {num} appropriately."
+                    "Here is the format for the recommendation:\n"
+                    "num. Event name\n"
+                    "recommendation for event information"),
+        HumanMessage(content=f"""
+    Here are the details of the event:
+    Event Name: {e['event_name']}
+    Description: {e['description']}
+    Location: {e['location']}
+    Start Date: {e['start_date']}
+    End Date: {e['end_date']}
+    Contact: {e['contact']}
+    Website: {e['website']}
+    Address: {e['address']}
+    """),
+        AIMessage(
+            content="{num}. Event name\n"
+                    "recommendation for event information"),
+    ])
+    return prompt
 
 def check_recommend_prompt():
     return"""

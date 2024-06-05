@@ -7,6 +7,12 @@ from langchain_core.messages import (
     messages_from_dict,
 )
 class limit_history(RedisChatMessageHistory):
+    """
+    Over-ride message property of RedisChatMessageHistory.
+    Additional parameter 'limit' to set amount of history.
+    Message function
+    -> set list of messages with lrange.
+    """
     def __init__(self, session_id, url, limit=4):
         super().__init__(session_id, url)
         self.limit = limit

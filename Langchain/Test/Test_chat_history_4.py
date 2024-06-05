@@ -1,15 +1,12 @@
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.runnables.history import RunnableWithMessageHistory
 from langchain_openai import ChatOpenAI
-from langchain_community.chat_message_histories import RedisChatMessageHistory
 
 from history.limit_history import limit_history
+from history.history_session import clear_session
 import os
 from dotenv import load_dotenv
 load_dotenv()
-
-def clear_session(session_id):
-    RedisChatMessageHistory(session_id, url=REDIS_URL).clear()
 
 llm = ChatOpenAI(model=os.environ.get("Model_name"), temperature=0.0)
 REDIS_URL = os.environ.get('REDIS_URL')
@@ -18,7 +15,7 @@ template = ChatPromptTemplate.from_messages(
     [
         ("system", "You're a trustworthy AI assistant. Answer the question below. \
                     If your don't know, just say you don't know it."),
-        MessagesPlaceholder(variable_name="history", ),
+        MessagesPlaceholder(variable_name="history"),
         ("human", "{question}"),
     ]
 )
