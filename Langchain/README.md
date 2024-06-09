@@ -33,3 +33,8 @@ Test conn with pgvec <br><br>
 
 24.06.04<br>
 Test_chat_history - 채팅 내역을 limit.
+
+24.06.09<br>
+redis를 이용하여 history 구현<br>
+축제에 대한 추천 함수의 history 단순화<br>
+스트리밍 방식으로 변경<br>
