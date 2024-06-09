@@ -27,10 +27,10 @@ chain_with_history = RunnableWithMessageHistory(
     input_messages_key="question",
     history_messages_key="history",
 )
-
-question = "HACCP은 뭐야?"
+session_id = "test_02"
+question = "c는 뭐야?"
 print(chain_with_history.invoke(
     {"question": question},
-    {"configurable": {"session_id": "test_01"}}).content
+    {"configurable": {"session_id": session_id}}).content
 )
 # clear_session("test_01")

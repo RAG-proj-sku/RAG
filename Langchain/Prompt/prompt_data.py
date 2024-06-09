@@ -50,7 +50,7 @@ Address: {address}
 
 Based on the given information, craft an engaging recommendation that will spark interest in the potential attendee.
 The output should be in Korean and should be no more than 300 tokens.
-And output should be below format.
+And output should be below format. Must write num first.
 
 {num}. Event name
 recommendation for event information
