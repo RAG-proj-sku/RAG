@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>로그인</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #FFEFD5; /* 기본 밝은 테마 색상 */
+            transition: background-color 0.3s, color 0.3s;
+            box-sizing: border-box;
+            padding: 20px; /* 여백 추가 */
+        }
+        #main-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background-color: white;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            color: black;
+            width: 100%;
+            max-width: 800px; /* 최대 너비 조정 */
+            min-height: calc(100vh - 40px); /* 세로 여백 조정을 위해 계산된 높이 */
+            margin: auto; /* 중앙 정렬 */
+            text-align: center;
+            box-sizing: border-box;
+            position: relative;
+        }
+        #top-container {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 10px;
+        }
+        h1 {
+            margin-bottom: 20px;
+        }
+        h2 {
+            margin-bottom: 20px;
+        }
+        .login-buttons {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .login-buttons a {
+            display: block;
+            margin: 10px;
+            padding: 15px 25px; /* 버튼 크기 조정 */
+            text-decoration: none;
+            color: white;
+            background-color: #333;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+            text-align: center;
+            width: 100%;
+            max-width: 250px; /* 최대 버튼 너비 조정 */
+        }
+        .login-buttons a:hover {
+            background-color: #555;
+        }
+        .theme-toggle-button {
+            padding: 10px;
+            border: none;
+            background-color: #FFEFD5;
+            color: #333;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .theme-toggle-button:hover {
+            background-color: #ddd;
+        }
+        .dark-theme {
+            background-color: #333;
+            color: #ddd;
+        }
+        .dark-theme #main-container {
+            background-color: #444;
+            color: white;
+        }
+        .dark-theme .login-buttons a {
+            background-color: #555;
+            color: white;
+        }
+        .dark-theme .login-buttons a:hover {
+            background-color: #777;
+        }
+        .dark-theme .theme-toggle-button {
+            background-color: #555;
+            color: white;
+        }
+        .dark-theme .theme-toggle-button:hover {
+            background-color: #777;
+        }
+        @media (max-width: 600px) {
+            #main-container {
+                padding: 10px; /* 모바일 환경에서 패딩 조정 */
+                margin: auto; /* 중앙 정렬 */
+                min-height: calc(100vh - 40px); /* 모바일 환경에서 높이 조정 */
+            }
+            h1 {
+                font-size: 1.2em; /* 모바일 화면에서 작은 글꼴 크기 */
+            }
+            h2 {
+                font-size: 1em; /* 모바일 화면에서 작은 글꼴 크기 */
+            }
+            .login-buttons a {
+                width: calc(100% - 20px); /* 모바일 화면에서 버튼 너비 조정 */
+                max-width: 300px;
+                margin: 10px auto;
+                padding: 15px 20px; /* 버튼 패딩 조정 */
+            }
+        }
+        @media (min-width: 1200px) {
+            #main-container {
+                max-width: 800px; /* 큰 화면에서 최대 너비 조정 */
+                padding: 40px; /* 큰 화면에서 패딩 조정 */
+                margin: auto; /* 중앙 정렬 */
+                min-height: calc(100vh - 80px); /* 큰 화면에서 높이 조정 */
+            }
+        }
+    </style>
+    <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded", function() {
+            // 로컬 스토리지에서 테마 가져오기
+            const theme = localStorage.getItem('theme');
+            if (theme) {
+                if (theme === 'dark') {
+                    setDarkTheme(false);
+                } else {
+                    setLightTheme(false);
+                }
+            } else {
+                setLightTheme(false); // 기본적으로 밝은 테마 설정
+            }
+        });
+
+        function setLightTheme(save = true) {
+            document.body.classList.remove('dark-theme');
+            document.body.style.backgroundColor = '#FFEFD5';
+            document.querySelectorAll('.login-buttons a').forEach(button => {
+                button.style.backgroundColor = '#333';
+                button.style.color = 'white';
+            });
+            document.querySelectorAll('.theme-toggle-button').forEach(button => {
+                button.style.backgroundColor = '#FFEFD5';
+                button.style.color = '#333';
+            });
+            if (save) localStorage.setItem('theme', 'light');
+        }
+
+        function setDarkTheme(save = true) {
+            document.body.classList.add('dark-theme');
+            document.body.style.backgroundColor = '#333';
+            document.querySelectorAll('.login-buttons a').forEach(button => {
+                button.style.backgroundColor = '#555';
+                button.style.color = 'white';
+            });
+            document.querySelectorAll('.theme-toggle-button').forEach(button => {
+                button.style.backgroundColor = '#555';
+                button.style.color = 'white';
+            });
+            if (save) localStorage.setItem('theme', 'dark');
+        }
+    </script>
+</head>
+<body>
+<div id="main-container">
+    <div id="top-container">
+        <button class="theme-toggle-button" onclick="setLightTheme()">밝게</button>
+        <button class="theme-toggle-button" onclick="setDarkTheme()">어둡게</button>
+    </div>
+    <h1>축제 추천, 검색 챗 봇 <br>트래블러에 어서오세요</h1>
+    <div class="login-buttons">
+        <h2>Login with</h2>
+        <a href="/oauth2/authorization/google">Google</a>
+        <a href="/oauth2/authorization/naver">Naver</a>
+        <a href="/oauth2/authorization/kakao">Kakao</a>
+    </div>
+</div>
+</body>
+</html>

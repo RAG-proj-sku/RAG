@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Home</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      background-color: #FFEFD5; /* 기본 밝은 테마 색상 */
+      transition: background-color 0.3s, color 0.3s;
+    }
+    #main-container {
+      display: flex;
+      flex-direction: column;
+      width: 90%;
+      max-width: 800px;
+      height: 90vh;
+      background-color: white;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+      color: black;
+      padding: 20px;
+      transition: background-color 0.3s, color 0.3s;
+    }
+    #top-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      background-color: #fff;
+      border-bottom: 1px solid #ddd;
+      transition: background-color 0.3s, color 0.3s;
+    }
+    #user-info {
+      display: flex;
+      align-items: center;
+    }
+    #button-container {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .button {
+      padding: 10px;
+      margin: 5px;
+      border: none;
+      background-color: #FFEFD5; /* 기본 밝은 테마 버튼 색상 */
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.3s, color 0.3s;
+      flex: 1;
+      text-align: center;
+    }
+    .dark-theme {
+      background-color: #333;
+      color: #ddd;
+    }
+    .dark-theme #main-container {
+      background-color: #444;
+      color: white;
+    }
+    .dark-theme #top-container {
+      background-color: #444; /* 어두운 테마에 맞게 설정 */
+      border-bottom: 1px solid #555;
+    }
+    .dark-theme .button {
+      background-color: #555;
+      color: white;
+    }
+  </style>
+  <script type="text/javascript">
+    // 페이지 로드 전에 테마를 설정하는 스크립트
+    (function() {
+      const theme = localStorage.getItem('theme');
+      if (theme === 'dark') {
+        document.documentElement.classList.add('dark-theme');
+        document.body.style.backgroundColor = '#333'; // 어두운 테마 배경색 설정
+        document.getElementById('main-container').style.backgroundColor = '#444';
+      } else {
+        document.documentElement.classList.remove('dark-theme');
+        document.body.style.backgroundColor = '#FFEFD5'; // 밝은 테마 배경색 설정
+        document.getElementById('main-container').style.backgroundColor = 'white';
+      }
+    })();
+  </script>
+</head>
+<body>
+<div id="main-container">
+  <div id="top-container">
+    <div id="user-info"></div>
+    <div id="theme-toggle-container">
+      <button class="button" onclick="setLightTheme()">밝게</button>
+      <button class="button" onclick="setDarkTheme()">어둡게</button>
+    </div>
+  </div>
+  <div id="button-container">
+    <button class="button" onclick="navigateTo('/chatbot')">Go to Chatbot</button>
+    <button class="button" onclick="window.location.href='/logout'">Logout</button>
+  </div>
+</div>
+
+<script type="text/javascript">
+  document.addEventListener("DOMContentLoaded", function() {
+    // 로컬 스토리지에서 테마 가져오기
+    const theme = localStorage.getItem('theme');
+    if (theme) {
+      if (theme === 'dark') {
+        setDarkTheme(false);
+      } else {
+        setLightTheme(false);
+      }
+    } else {
+      setLightTheme(false); // 기본적으로 밝은 테마 설정
+    }
+
+    fetch('/api/user')
+            .then(response => response.json())
+            .then(data => {
+              if (data.error) {
+                document.getElementById('user-info').innerText = 'User not authenticated';
+              } else {
+                const userInfo = document.getElementById('user-info');
+                const img = document.createElement('img');
+                img.src = data.picture;
+                img.alt = 'User Profile Picture';
+                img.style.width = '50px';  // 원하는 크기로 설정
+                img.style.height = '50px'; // 원하는 크기로 설정
+                img.style.borderRadius = '50%'; // 원형으로 만들기 (선택 사항)
+                userInfo.appendChild(img);
+
+                const welcomeText = document.createElement('span');
+                welcomeText.innerText = 'Welcome, ' + data.name;
+                welcomeText.style.marginLeft = '10px'; // 이미지와 텍스트 사이의 간격
+                userInfo.appendChild(welcomeText);
+
+                userInfo.insertBefore(img, welcomeText); // 이미지가 텍스트보다 앞에 오도록 함
+              }
+            });
+  });
+
+  function setLightTheme(save = true) {
+    document.documentElement.classList.remove('dark-theme');
+    document.body.style.backgroundColor = '#FFEFD5';
+    document.getElementById('main-container').style.backgroundColor = 'white';
+    document.querySelectorAll('.button').forEach(button => {
+      button.style.backgroundColor = '#FFEFD5';
+      button.style.color = 'black';
+    });
+    if (save) localStorage.setItem('theme', 'light');
+  }
+
+  function setDarkTheme(save = true) {
+    document.documentElement.classList.add('dark-theme');
+    document.body.style.backgroundColor = '#333';
+    document.getElementById('main-container').style.backgroundColor = '#444';
+    document.querySelectorAll('.button').forEach(button => {
+      button.style.backgroundColor = '#555';
+      button.style.color = 'white';
+    });
+    if (save) localStorage.setItem('theme', 'dark');
+  }
+
+  function navigateTo(url) {
+    window.location.href = url;
+  }
+</script>
+</body>
+</html>
