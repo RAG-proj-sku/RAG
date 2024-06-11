@@ -1,10 +1,8 @@
 from langchain_core.prompts import PromptTemplate
 from langchain_openai import ChatOpenAI
 
-from Prompt.prompt_data  import get_cord_prompt
+from Prompt.prompt_data import get_cord_prompt
 import os
-from dotenv import load_dotenv
-load_dotenv()
 
 #####
 # list = [item.strip() for item in llm.invoke(prompt).content[1:-1].split(",")]

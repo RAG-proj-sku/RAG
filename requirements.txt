@@ -1,0 +1,2 @@
+-r ./Langchain/requirements.txt
+-r ./FastAPI/requirements.txt

@@ -3,7 +3,6 @@ from langchain_core.runnables.history import RunnableWithMessageHistory
 from langchain_openai import ChatOpenAI
 
 from history.limit_history import limit_history
-from history.history_session import clear_session
 import os
 from dotenv import load_dotenv
 load_dotenv()

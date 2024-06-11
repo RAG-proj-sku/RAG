@@ -1,5 +1,5 @@
-langchain_openai
-langchain_community
+langchain-openai
+langchain-community
 python-dotenv
 psycopg2
 redis

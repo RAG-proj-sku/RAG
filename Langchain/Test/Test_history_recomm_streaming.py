@@ -16,12 +16,11 @@ from dotenv import load_dotenv
 import os
 load_dotenv()
 
-llm = ChatOpenAI(model=os.environ.get("Model_name"))
 REDIS_URL = os.environ.get('REDIS_URL')
-session_id = "test_session" #세션 아이디는 사용자의 아이디를 받아와서 사용하는 걸로.
+# session_id = "test_session" #세션 아이디는 사용자의 아이디를 받아와서 사용하는 걸로.
 
 # question = input("Question: ")
-question = "국밥 축제"
+# question = "국밥 축제"
 async def read_and_save(session_id):
     import json
     session_id=f"message_store:{session_id}"
@@ -44,7 +43,8 @@ async def read_and_save(session_id):
         }
         redis_client.lpush(session_id,json.dumps(entry))
     redis_client.delete(f"{session_id}_xadd")
-async def main():
+async def langchain(question, session_id):
+    llm = ChatOpenAI(model=os.environ.get("Model_name"))
     await read_and_save(session_id)
     check_recom = PromptTemplate(template=check_recommend_prompt(),
                                  input_variables=["question"]).format(question=question)
@@ -121,5 +121,5 @@ async def main():
         #일단 stream 형식으로 출력만.
         #비동기 방식으로 전달하는 방법 추가 필요
 
-asyncio.run(main())
+# asyncio.run(langchain("예산 축제","test_session"))
 # asyncio.run(read_and_save(session_id))

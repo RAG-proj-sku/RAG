@@ -2,6 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
+      <module fileurl="file://$PROJECT_DIR$/../FastAPI/.idea/FastAPI.iml" filepath="$PROJECT_DIR$/../FastAPI/.idea/FastAPI.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/Langchain.iml" filepath="$PROJECT_DIR$/.idea/Langchain.iml" />
       <module fileurl="file://$PROJECT_DIR$/../../RAG_test/RAG_Langchain/.idea/RAG_Langchain.iml" filepath="$PROJECT_DIR$/../../RAG_test/RAG_Langchain/.idea/RAG_Langchain.iml" />
       <module fileurl="file://$PROJECT_DIR$/../../novel/.idea/novel.iml" filepath="$PROJECT_DIR$/../../novel/.idea/novel.iml" />
