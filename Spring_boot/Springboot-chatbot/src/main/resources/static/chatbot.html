@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simple Chatbot</title>
+    <title>트래블러</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -17,8 +17,8 @@
         #main-container {
             display: flex;
             flex-direction: column;
-            width: 90%;
-            max-width: 800px;
+            width: 100%;
+            max-width: 1000px;
             height: 90vh;
             background-color: white;
             box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
@@ -66,6 +66,15 @@
             cursor: pointer;
             transition: background-color 0.3s, color 0.3s;
         }
+        #home-button {
+            padding: 10px;
+            margin-right: 5px;
+            border: none;
+            background-color: #FFEFD5; /* 밝은 테마에서 연한 살구색 */
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s, color 0.3s;
+        }
         #chat-container {
             display: flex;
             flex-direction: column;
@@ -84,7 +93,7 @@
         .message-container {
             display: flex;
             flex-direction: column;
-            margin: 10px 0;
+            margin: 5px 0; /* 마진을 줄임 */
             align-items: flex-start; /* 기본 정렬: 왼쪽 */
         }
         .message-container.user {
@@ -106,7 +115,7 @@
         .message {
             padding: 10px;
             border-radius: 10px;
-            max-width: 70%;
+            max-width: 80%;
             word-wrap: break-word;
             transition: background-color 0.3s, color 0.3s;
         }
@@ -194,8 +203,16 @@
             background-color: #333; /* 어두운 테마에서 채팅 비우기 버튼 배경은 어두운 배경 */
             color: white; /* 어두운 테마에서 채팅 비우기 버튼 텍스트는 흰색 */
         }
+        .dark-theme #home-button {
+            background-color: #333; /* 어두운 테마에서 홈 버튼 배경은 어두운 배경 */
+            color: white; /* 어두운 테마에서 홈 버튼 텍스트는 흰색 */
+        }
+        p {
+            margin: 0; /* p 태그의 여백을 제거 */
+        }
     </style>
     <script src="https://translate.google.com/translate_a/element.js?cb=initTranslate"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 </head>
 <body>
 <div id="main-container">
@@ -204,6 +221,7 @@
             <div id="google_translate_element"></div>
         </div>
         <div id="theme-toggle-container">
+            <button id="home-button" onclick="navigateTo('/home')">홈으로</button>
             <button id="clear-chat-button" onclick="clearChat()">채팅 비우기</button>
             <button class="theme-toggle-button" onclick="setLightTheme()">밝게</button>
             <button class="theme-toggle-button" onclick="setDarkTheme()">어둡게</button>
@@ -217,10 +235,10 @@
         </div>
     </div>
 </div>
-
 <script type="text/javascript">
     let userName = '사용자'; // 기본 사용자 이름
     let userProfilePic = ''; // 사용자 프로필 사진 URL
+    let userIdTime = ''; // 사용자 ID + 채팅 생성 시간
 
     function initTranslate() {
         new google.translate.TranslateElement({pageLanguage: 'ko'}, 'google_translate_element');
@@ -272,9 +290,6 @@
                 const chatBox = document.getElementById('chat-box');
                 chatBox.scrollTop = chatBox.scrollHeight; // 스크롤을 항상 아래로 유지
             }
-            if (i < lines.length - 1) {
-                element.innerHTML += '<br>';
-            }
         }
         if (callback) callback();
     }
@@ -296,14 +311,14 @@
                     },
                     body: JSON.stringify({
                         message: message,
-                        sender: userId
+                        sender: userIdTime
                     })
                 });
 
                 const reader = response.body.getReader();
                 const decoder = new TextDecoder();
 
-                let isNewLine = false;  // 줄넘김 상태 플래그
+                let bufferedText = "";
 
                 while (true) {
                     const { value, done } = await reader.read();
@@ -311,15 +326,8 @@
 
                     const text = decoder.decode(value, { stream: true });
                     for (let char of text) {
-                        if (char === '\n' || char === '\r') {
-                            // if (!isNewLine) {
-                            botMessageElement.innerHTML += '<br>';
-                                // isNewLine = true;  // 줄넘김 상태로 설정
-                            // }
-                        } else {
-                            botMessageElement.innerHTML += char;
-                            // isNewLine = false;  // 줄넘김 상태 해제
-                        }
+                        bufferedText += char;
+                        botMessageElement.innerHTML = marked.parse(bufferedText);
                         const chatBox = document.getElementById('chat-box');
                         chatBox.scrollTop = chatBox.scrollHeight; // 스크롤을 항상 아래로 유지
                     }
@@ -348,6 +356,17 @@
         }
     }
 
+    function getCurrentDateTime() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const seconds = String(now.getSeconds()).padStart(2, '0');
+        return `${year}-${month}-${day}_${hours}:${minutes}:${seconds}`;
+    }
+
     window.onload = async function() {
         const theme = localStorage.getItem('theme');
         if (theme) {
@@ -360,45 +379,45 @@
             setLightTheme(false); // 기본적으로 밝은 테마 설정
         }
 
-        try {
-            const response = await fetch('/api/user');
-            const data = await response.json();
-            if (!data.error) {
-                userName = data.name;
-                userId = data.id;
-                userProfilePic = data.picture;
-            } else {
-                addMessage('사용자 정보를 가져올 수 없습니다.', 'bot');
-            }
-        } catch (error) {
-            console.error('Error fetching user info:', error);
-            addMessage('사용자 정보를 가져오는 중 오류가 발생했습니다.', 'bot');
-        }
+        // localStorage에서 userId를 가져옵니다.
+        const userId = localStorage.getItem('userId');
 
-        // 서버의 QnA 로그를 초기화
-        try {
-            const response = await fetch('http://localhost:9000/clear', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    sender: userId
-                })
-            });
-            if (response.ok) {
+        createTime = getCurrentDateTime();
+
+        // userId가 guest인 경우
+        if (userId === 'guest') {
+            setGuestUserInfo(userId, createTime);
+        } else if (userId === 'login') {
+            // userId가 guest가 아닌 경우
+            try {
+                const response = await fetch('/api/user');
                 const data = await response.json();
-                console.log(data.message); // 서버에서 반환한 메시지를 콘솔에 출력
-            } else {
-                console.error('Error clearing chat log:', response.statusText);
+                if (!data.error) {
+                    userName = data.name;
+                    userProfilePic = data.picture;
+                    userIdTime = `${data.id}_${createTime}`; // userId와 채팅 생성 시간 결합
+                } else {
+                    addMessage('사용자 정보를 가져올 수 없습니다.', 'bot');
+                }
+            } catch (error) {
+                console.error('Error fetching user info:', error);
+                addMessage('사용자 정보를 가져오는 중 오류가 발생했습니다.', 'bot');
             }
-        } catch (error) {
-            console.error('Error clearing chat log:', error);
         }
 
         addMessage("안녕하세요. 저는 전국(한국)의 축제를 추천, 소개해주는 AI 챗 봇 트래블러입니다. 무엇을 도와드릴까요?", 'bot', fetchLocation);
         initTranslate(); // 페이지 로드 시 번역 위젯 초기화
     };
+
+    async function setGuestUserInfo(userId, createTime) {
+        userName = '게스트';
+        userProfilePic = '/놀라는흑우짤.jpg';
+        userIdTime = `${userId}_${createTime}`; // userId와 채팅 생성 시간 결합
+    }
+
+    function navigateTo(url) {
+        window.location.href = url;
+    }
 
     function handleKeyPress(event) {
         if (event.key === 'Enter') {
@@ -410,33 +429,24 @@
         const chatBox = document.getElementById('chat-box');
         chatBox.innerHTML = '';
 
-        // 서버의 QnA 로그를 초기화
-        try {
-            const response = await fetch('http://localhost:9000/clear', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    sender: userId
-                })
-            });
-            if (response.ok) {
-                const data = await response.json();
-                console.log(data.message); // 서버에서 반환한 메시지를 콘솔에 출력
-            } else {
-                console.error('Error clearing chat log:', response.statusText);
-            }
-        } catch (error) {
-            console.error('Error clearing chat log:', error);
-        }
-
         // 테마 재설정
         const theme = localStorage.getItem('theme');
         if (theme === 'dark') {
             applyDarkThemeStyles();
         } else {
             applyLightThemeStyles();
+        }
+        deleteAllCookies();
+    }
+
+    function deleteAllCookies() {
+        var cookies = document.cookie.split(";");
+
+        for (var i = 0; i < cookies.length; i++) {
+            var cookie = cookies[i];
+            var eqPos = cookie.indexOf("=");
+            var name = eqPos > -1 ? cookie.substr(0, eqPos) : cookie;
+            document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
         }
     }
 

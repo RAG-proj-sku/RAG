@@ -29,7 +29,9 @@ async def generate_text(llm, question, rows, redis_client, session_id, start=0, 
     item = redis_client.lrange(session_id, 0, 0)
     if not item or (item and json.loads(item[0].decode('utf-8')).get("data", {}).get("content", "") != question):
         redis_client.lpush(session_id, json.dumps(entry))
-    for num, r in enumerate(rows[start:limit], start=start + 1):
+
+    start = start if start!=0 else 0
+    for num, r in enumerate(rows[start:start+limit], start=start):
         event_details = {
             "event_name": r[0],
             "description": r[1],
@@ -39,7 +41,7 @@ async def generate_text(llm, question, rows, redis_client, session_id, start=0, 
             "contact": r[5],
             "website": r[6],
             "address": r[7],
-            "num": num
+            "num": num+1
         }
         prompt = PromptTemplate(
             template=recommend_event_prompt(),
@@ -52,5 +54,6 @@ async def generate_text(llm, question, rows, redis_client, session_id, start=0, 
             print(s.content, end="", flush=True)
             await add_message(redis_client, session_id, AIMessage(content=s.content))
             yield s.content
+        print("\n")
         yield "\n"
         await add_message(redis_client, session_id, AIMessage(content="\n"))

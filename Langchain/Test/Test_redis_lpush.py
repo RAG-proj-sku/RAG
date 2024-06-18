@@ -21,6 +21,7 @@ session_id = "test_02"  # 세션 ID 예제
 user_input = HumanMessage(content="a=1")
 ai_response = AIMessage(content="a=1입니다.")
 
+
 # save_message_to_redis(session_id,user_input)
 # save_message_to_redis(session_id,ai_response)
 

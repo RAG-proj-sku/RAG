@@ -1,34 +1,37 @@
-import asyncio
 import json
 
-from langchain_core.messages import BaseMessage, HumanMessage, AIMessage
+from langchain_core.messages import BaseMessage, AIMessage
 from langchain_core.prompts import PromptTemplate
-
 
 from Prompt.prompt_data import recommend_event_prompt
 
 """
 축제에 관한 데이터를 생성할 때는, history를 배제하고 생성.
 """
-async def add_message(redis_client, session_id, message:BaseMessage):
+
+
+async def add_message(redis_client, session_id, message: BaseMessage):
     message_data = {
         "type": message.type,
         "content": message.content
     }
     redis_client.xadd(f'{session_id}_xadd', message_data)
 
+
 async def generate_text(llm, question, rows, redis_client, session_id, start=0, limit=5):
-    session_id=f"message_store:{session_id}"
+    session_id = f"message_store:{session_id}"
     entry = {
         "type": 'human',
         "data": {
             "content": question
         }
     }
-    item = redis_client.lrange(session_id,0,0)
+    item = redis_client.lrange(session_id, 0, 0)
     if not item or (item and json.loads(item[0].decode('utf-8')).get("data", {}).get("content", "") != question):
-        redis_client.lpush(session_id,json.dumps(entry))
-    for num, r in enumerate(rows[start:limit], start=start+1):
+        redis_client.lpush(session_id, json.dumps(entry))
+
+    start = start-1 if start!=0 else 0
+    for num, r in enumerate(rows[start:start+limit], start=start):
         event_details = {
             "event_name": r[0],
             "description": r[1],
@@ -38,7 +41,7 @@ async def generate_text(llm, question, rows, redis_client, session_id, start=0, 
             "contact": r[5],
             "website": r[6],
             "address": r[7],
-            "num": num
+            "num": num+1
         }
         prompt = PromptTemplate(
             template=recommend_event_prompt(),
@@ -48,5 +51,9 @@ async def generate_text(llm, question, rows, redis_client, session_id, start=0, 
         formatted_prompt = prompt.format(**event_details)
 
         async for s in llm.astream(formatted_prompt):
-            print(s.content, end="")
+            print(s.content, end="", flush=True)
             await add_message(redis_client, session_id, AIMessage(content=s.content))
+            yield s.content
+        print("\n")
+        yield "\n"
+        await add_message(redis_client, session_id, AIMessage(content="\n"))

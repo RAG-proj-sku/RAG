@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>로그인</title>
+    <title>트래블러 로그인</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -28,7 +28,7 @@
             border-radius: 8px;
             color: black;
             width: 100%;
-            max-width: 800px; /* 최대 너비 조정 */
+            max-width: 1000px; /* 최대 너비 조정 */
             min-height: calc(100vh - 40px); /* 세로 여백 조정을 위해 계산된 높이 */
             margin: auto; /* 중앙 정렬 */
             text-align: center;
@@ -124,7 +124,7 @@
         }
         @media (min-width: 1200px) {
             #main-container {
-                max-width: 800px; /* 큰 화면에서 최대 너비 조정 */
+                max-width: 1000px; /* 큰 화면에서 최대 너비 조정 */
                 padding: 40px; /* 큰 화면에서 패딩 조정 */
                 margin: auto; /* 중앙 정렬 */
                 min-height: calc(100vh - 80px); /* 큰 화면에서 높이 조정 */
@@ -173,6 +173,16 @@
             });
             if (save) localStorage.setItem('theme', 'dark');
         }
+
+        function loginAsGuest() {
+            localStorage.setItem('userId', 'guest');
+            window.location.href = '/home';
+        }
+
+        function loginWithSocial(provider) {
+            localStorage.setItem('userId', 'login');
+            window.location.href = `/oauth2/authorization/${provider}`;
+        }
     </script>
 </head>
 <body>
@@ -183,10 +193,11 @@
     </div>
     <h1>축제 추천, 검색 챗 봇 <br>트래블러에 어서오세요</h1>
     <div class="login-buttons">
-        <h2>Login with</h2>
-        <a href="/oauth2/authorization/google">Google</a>
-        <a href="/oauth2/authorization/naver">Naver</a>
-        <a href="/oauth2/authorization/kakao">Kakao</a>
+        <a href="#" onclick="loginAsGuest()">로그인 없이 시작하기</a>
+        <h2>소셜아이디로 로그인</h2>
+        <a href="#" onclick="loginWithSocial('google')">Google</a>
+        <a href="#" onclick="loginWithSocial('naver')">Naver</a>
+        <a href="#" onclick="loginWithSocial('kakao')">Kakao</a>
     </div>
 </div>
 </body>
