@@ -18,8 +18,8 @@
     #main-container {
       display: flex;
       flex-direction: column;
-      width: 100%;
-      max-width: 1000px;
+      width: 90%;
+      /*max-width: 1000px;*/
       height: 90vh;
       background-color: white;
       box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
@@ -345,19 +345,8 @@
       window.location.href = url;
     }
 
-    function deleteAllCookies() {
-      var cookies = document.cookie.split(";");
-
-      for (var i = 0; i < cookies.length; i++) {
-        var cookie = cookies[i];
-        var eqPos = cookie.indexOf("=");
-        var name = eqPos > -1 ? cookie.substr(0, eqPos) : cookie;
-        document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
-      }
-    }
-
     function logout() {
-      deleteAllCookies();
+      // deleteAllCookies();
       window.location.href = "/logout";
     }
   </script>

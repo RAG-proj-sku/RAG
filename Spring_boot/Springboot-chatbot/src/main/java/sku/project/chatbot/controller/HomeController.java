@@ -14,7 +14,7 @@ public class HomeController {
     private static final Logger logger = Logger.getLogger(HomeController.class.getName());
 
     @GetMapping("/api/home")
-    public String home(@AuthenticationPrincipal OAuth2User principal, Model model) {
+    public String home(@AuthenticationPrincipal OAuth2User principal) {
         if (principal == null) {
             logger.warning("Principal is null, redirecting to login page");
             return "redirect:/start";

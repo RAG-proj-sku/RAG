@@ -27,8 +27,8 @@
             box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
             border-radius: 8px;
             color: black;
-            width: 100%;
-            max-width: 1000px; /* 최대 너비 조정 */
+            width: 90%;
+            /*max-width: 1000px; !* 최대 너비 조정 *!*/
             min-height: calc(100vh - 40px); /* 세로 여백 조정을 위해 계산된 높이 */
             margin: auto; /* 중앙 정렬 */
             text-align: center;
@@ -59,7 +59,6 @@
             padding: 15px 25px; /* 버튼 크기 조정 */
             text-decoration: none;
             color: white;
-            background-color: #333;
             border-radius: 5px;
             transition: background-color 0.3s;
             text-align: center;
@@ -68,6 +67,20 @@
         }
         .login-buttons a:hover {
             background-color: #555;
+        }
+        .login-buttons .guest {
+            background-color: #333;
+        }
+        .login-buttons .google {
+            background-color: #F4F4F4;
+            color: #333;
+        }
+        .login-buttons .naver {
+            background-color: #03CC5C;
+        }
+        .login-buttons .kakao {
+            background-color: #FAE100;
+            color: #333;
         }
         .theme-toggle-button {
             padding: 10px;
@@ -124,7 +137,7 @@
         }
         @media (min-width: 1200px) {
             #main-container {
-                max-width: 1000px; /* 큰 화면에서 최대 너비 조정 */
+                /*max-width: 1000px; !* 큰 화면에서 최대 너비 조정 *!*/
                 padding: 40px; /* 큰 화면에서 패딩 조정 */
                 margin: auto; /* 중앙 정렬 */
                 min-height: calc(100vh - 80px); /* 큰 화면에서 높이 조정 */
@@ -144,14 +157,34 @@
             } else {
                 setLightTheme(false); // 기본적으로 밝은 테마 설정
             }
+
+            deleteGuestChat();
         });
+
+        async function deleteGuestChat() {
+            try {
+                const userId = 'guest';
+                await fetch(`http://localhost:9000/clear`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ userIdTime : userId })
+                });
+            } catch (error) {
+                console.error('Error deleting chat:', error);
+            }
+        }
 
         function setLightTheme(save = true) {
             document.body.classList.remove('dark-theme');
             document.body.style.backgroundColor = '#FFEFD5';
             document.querySelectorAll('.login-buttons a').forEach(button => {
-                button.style.backgroundColor = '#333';
-                button.style.color = 'white';
+                button.style.backgroundColor = button.classList.contains('guest') ? '#333' :
+                    button.classList.contains('google') ? '#F4F4F4' :
+                        button.classList.contains('naver') ? '#03CC5C' :
+                            button.classList.contains('kakao') ? '#FAE100' : '#333';
+                button.style.color = button.classList.contains('google') || button.classList.contains('kakao') ? '#333' : 'white';
             });
             document.querySelectorAll('.theme-toggle-button').forEach(button => {
                 button.style.backgroundColor = '#FFEFD5';
@@ -193,11 +226,11 @@
     </div>
     <h1>축제 추천, 검색 챗 봇 <br>트래블러에 어서오세요</h1>
     <div class="login-buttons">
-        <a href="#" onclick="loginAsGuest()">로그인 없이 시작하기</a>
+        <a href="#" class="guest" onclick="loginAsGuest()">로그인 없이 시작하기</a>
         <h2>소셜아이디로 로그인</h2>
-        <a href="#" onclick="loginWithSocial('google')">Google</a>
-        <a href="#" onclick="loginWithSocial('naver')">Naver</a>
-        <a href="#" onclick="loginWithSocial('kakao')">Kakao</a>
+        <a href="#" class="google" onclick="loginWithSocial('google')">Google</a>
+        <a href="#" class="naver" onclick="loginWithSocial('naver')">Naver</a>
+        <a href="#" class="kakao" onclick="loginWithSocial('kakao')">Kakao</a>
     </div>
 </div>
 </body>

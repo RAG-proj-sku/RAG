@@ -39,15 +39,19 @@ async def langchain(question, session_id,count=0,checked_message=False):
         check_recom = PromptTemplate(template=check_recommend_prompt(),
                                      input_variables=["question"]).format(question=question)
         check = llm.invoke(check_recom).content
+    print(check)
     if checked_message or check == 'Yes' and count<2:
         print(question)
         prompt = PromptTemplate(template=extract_list_from_question(),
                                 input_variables=["question"]).format(question=question)
         prompt_res = [item.strip() for item in llm.invoke(prompt).content[1:-1].split(",")]
         print(prompt_res)
-        time3 = time.time()
         sql = create_sql(prompt_res)
-        print(time.time()-time3)
+        if sql==False:
+            async for con in async_normal_string("에러가 발생했습니다. 질문을 다시 입력하세요.", session_id, redis_client):
+                yield con
+            await read_and_save(session_id, redis_client)
+            return
         prompt_res[5] = 0 if prompt_res[5]=='X' else int(prompt_res[5])
         prompt_res[6] = 5 if prompt_res[6]=='X' else int(prompt_res[6])
         cur = conn().cursor()
@@ -72,9 +76,9 @@ async def langchain(question, session_id,count=0,checked_message=False):
                     yield con
                 flag = True
             else:
+                prompt_res[6]=prompt_res[6] if int(prompt_res[5]) + int(prompt_res[6]) <= len(rows) else max(len(rows)-int(prompt_res[5]),1)
                 async for con in async_normal_string(f'키워드 검색 결과가 {len(rows)}개 있습니다. ' + (f'{prompt_res[5]+1}번부터 'if prompt_res[5] != 0 else "") +
-                                         (f'{prompt_res[6]}' if int(prompt_res[5]) + int(prompt_res[6]) <= len(rows) else str(max(len(rows)-int(prompt_res[5]),1))) + '개의 검색 결과를 출력합니다.\n',
-                                         session_id, redis_client):
+                                        f'{prompt_res[6]}개의 검색 결과를 출력합니다.\n', session_id, redis_client):
                     yield con
                 async for con in generate_text(llm, question, rows, redis_client, session_id, start=prompt_res[5], limit=prompt_res[6]):
                     yield con
@@ -93,18 +97,17 @@ async def langchain(question, session_id,count=0,checked_message=False):
                 async for con in async_normal_string("검색된 결과가 없습니다. 다른 질문을 요청하세요.\n", session_id, redis_client):
                     yield con
             else:
+                prompt_res[6]=prompt_res[6] if int(prompt_res[5]) + int(prompt_res[6]) <= len(rows) else max(len(rows)-int(prompt_res[5]),1)
                 async for con in async_normal_string(f'총 검색된 결과가 {len(rows)}개 있습니다. ' + (f'{prompt_res[5]+1}번부터 'if prompt_res[5] != 0 else "") +
-                                                     (f'{prompt_res[6]}' if int(prompt_res[5])+int(prompt_res[6]) <= len(rows) else str(max(len(rows)-int(prompt_res[5]),1)))+'개의 검색 결과를 출력합니다.\n',
-                                                     session_id, redis_client):
+                                                    f'{prompt_res[6]}개의 검색 결과를 출력합니다.\n', session_id, redis_client):
                     yield con
                 async for con in generate_text(llm, question, rows, redis_client, session_id, start=prompt_res[5], limit=prompt_res[6]):
                     yield con
                 await read_and_save(session_id, redis_client)
-
     else:
         history = []
         question_history = []
-        for i in limit_history(session_id, REDIS_URL, 4).messages:
+        for i in limit_history(session_id, REDIS_URL, 5).messages:
             history.append(ChatMessage(role=('user' if i.type=='human' else 'assistant'), content=i.content))
             if i.type == 'human':
                 question_history.insert(0, i.content)
@@ -117,6 +120,7 @@ async def langchain(question, session_id,count=0,checked_message=False):
             ]
         )
         res = llm.invoke(template.messages).content
+        print(res)
         flag = False
         if res[:3]=='Yes' and count<2:
             prompt =  """
@@ -137,17 +141,20 @@ async def langchain(question, session_id,count=0,checked_message=False):
                 prompt = PromptTemplate(template=trans_question(),
                                         input_variables=["question"]).format(question=question)
                 question=llm.invoke(prompt).content
-                def adjust_numbers_in_question(question):
-                    numbers = list(map(int, re.findall(r'\d+', question)))
-                    if len(numbers) == 3:
-                        first_number = numbers[0] + numbers[1]
-                        second_number = numbers[-1]
-                    else:
-                        first_number = numbers[2]
-                        second_number = numbers[3]
-                    new_question = re.sub(r'(\d+번부터 \d+개)', f'{first_number}번부터 {second_number}개', question)
-                    return new_question[:new_question.find('[')]
-                question = adjust_numbers_in_question(question)
+                # def adjust_numbers_in_question(question):
+                #     numbers = list(map(int, re.findall(r'\d+', question)))
+                #     if len(numbers) == 3:
+                #         first_number = numbers[0] + numbers[1]
+                #         second_number = numbers[-1]
+                #     else:
+                #         first_number = numbers[2]
+                #         second_number = numbers[3]
+                #     new_question = re.sub(r'(\d+번부터 \d+개)', f'{first_number}번부터 {second_number}개', question)
+                #     return new_question[:new_question.find('[')]
+                # question = adjust_numbers_in_question(question)
+                prompt = PromptTemplate(template=tran_question_addition(),
+                                        input_variables=["question"]).format(question=question)
+                question = llm.invoke(prompt).content
                 async for i in langchain(question,session_id,count+1,True):
                     yield i
         if res=='No' or count>=2 or not flag:

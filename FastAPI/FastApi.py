@@ -35,6 +35,7 @@ async def ask_question(request: Request):
     if redis_client.lrange(f"message_store:{data_sender}",0,1)==[]:
         message = {"createTime": data["sender"][-19:],"message": data["message"]}
         redis_client.lpush(f"message_store:{data_sender[0:-20]}",json.dumps(message))
+    
     return StreamingResponse(LC.langchain(data["message"], data["sender"]), media_type='text/plain')
 
 @app.delete("/clear")
@@ -57,7 +58,6 @@ async def get_history(request: Request):
     return load_chat_history(data['sender'])
 
 
-
 ########
 
 async def test_string_stream(data: str) -> AsyncGenerator[str, None]:
@@ -70,17 +70,11 @@ async def stream_string():
     data = "Please describe South Korea in 50 tokens or less, In Korean."
     return StreamingResponse(test_string_stream(data), media_type="text/plain")
 
-# from fastapi.responses import HTMLResponse
-# @app.get("/test_chat", response_class=HTMLResponse)
-# async def get_chat_page():
-#     import FastAPI.Test.Test_chat as tc
-#     return tc.test_get_chat()
-
 @app.post("/test_ask")
 async def ask_question(request: Request):
     data = await request.json()
-    import Langchain.Test.Test_history_recomm_streaming as test
-    return StreamingResponse(test.langchain(data["message"], data["sender"]), media_type='text/plain')
+    import Langchain.Langchain_recomm_festi as LC
+    return StreamingResponse(LC.langchain(data["message"], data["sender"]), media_type='text/plain')
 
 from fastapi.responses import HTMLResponse
 @app.get("/test_chat", response_class=HTMLResponse)

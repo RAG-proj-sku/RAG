@@ -29,6 +29,7 @@ If brackets are included at the end, leave the brackets as they are and output.
 Output only the result.
 Question:{question}
 """
+
 def tran_question_addition():
     return """
 If brackets [] are included, additionally adjust the starting number and count accordingly.
@@ -40,14 +41,17 @@ If brackets [] are included, additionally adjust the starting number and count a
 Only output the result.
 Question:{question}
 """
+
 def extract_list_from_question():
     return f'Today = {datetime.today().strftime("%Y-%m-%d")}'+"""
 Below are examples for extracting the required information from questions. If the period mentioned only includes a month, assume the current year with the start date as YYYY-MM-01 and the end date as YYYY-MM-last day.
 Do not post any message. Only print [location, nearby, subject, start_date, end_date, start, count] in Korean.
 For 'start', indicate the starting position.
 For 'count', indicate the number of items to be listed.
-[start] and [count] have default values of '0', '5'. 
+[start] and [count] have default values of '0', '5'.
 If there is nothing to write at that location, write ‘X’.
+
+Note: Do not include '축제' in the 'subject' field. 
 
 Example 1: 서울에서 가까운 축제중에 커피와 관련된 축제 3번부터 10번까지
 Answer: [서울, 가까운, 커피, X, X, 3, 10]
@@ -61,9 +65,13 @@ Answer: [X, X, 민속촌, 2024-06-01, 2024-07-31, 6, 5]
 Example 4: 사탕과 관련되 있는 축제 7개
 Answer: [X, X, 사탕, X, X, 0, 7]
 
+Example 5: 서울 축제
+Answer: [서울, X, X, X, X, 0, 5]
+
+Example 6: 강원도에서 열리는 축제
+Answer: [강원, X, X, X, X, 0, 5]
+
 Q: {question}
-Subject에 축제가 들어가면 안되
-Provide the answer in the specified Korean format based on the above rules.
 """
 
 
@@ -87,11 +95,11 @@ And output should be below format. Must write num first.
 
 ## {num}. **{event_name}**
 
-**장소:** {location}
-**기간:** {start_date} - {end_date}  
-**연락처:** {contact}  
-**웹사이트:** [{website}]  
-**주소:** {address}  
+- **장소:** {location}
+- **기간:** {start_date} - {end_date}  
+- **연락처:** {contact}  
+- **웹사이트:** {website}
+- **주소:** {address}  
 
 ### 이벤트 소개
 {description}
@@ -99,7 +107,6 @@ And output should be below format. Must write num first.
 {event_name}는 여러분에게 다양한 경험을 선사할 것입니다. {location}에서 열리는 이 이벤트는 {start_date}에 시작하여 {end_date}에 종료됩니다. {description}을 통해 {location}에서 좋은 시간을 보내실 수 있습니다. {contact}로 문의하거나 웹사이트를 확인해 자세한 정보를 얻을 수 있습니다. 이 특별한 이벤트를 놓치지 마세요!
 반드시 num로 준 숫자를 그대로 사용하세요. 웹사이트가 비어있으면 웹사이트 항목을 출력하지 마세요.
 """
-
 
 
 def recommend_event_prompt_Chatprompt(e):
@@ -135,6 +142,6 @@ Determine if the user's question is related to a festival, event, or celebration
 Even if the question includes specific timing or conditions, confirm if it is related to a festival, event, or celebration.
 If the question is related to a festival, event, or celebration, answer 'Yes'. If it is not, answer 'No'.
 Answer 'Yes' or 'No' only.
-###
+
 Question: {question}
 """

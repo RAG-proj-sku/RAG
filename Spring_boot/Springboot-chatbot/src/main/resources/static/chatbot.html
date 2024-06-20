@@ -17,8 +17,8 @@
         #main-container {
             display: flex;
             flex-direction: column;
-            width: 100%;
-            max-width: 1000px;
+            width: 90%;
+            /*max-width: 1000px;*/
             height: 90vh;
             background-color: white;
             box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
@@ -210,6 +210,63 @@
         p {
             margin: 0; /* p 태그의 여백을 제거 */
         }
+        /* -------------- loader10 -------------- */
+        .loader10 {
+            position: relative;
+            width: 12px;
+            height: 12px;
+            margin-left: 25px; /* 텍스트와 애니메이션 사이 간격을 말풍선 안으로 조정 */
+            border-radius: 12px;
+            display: inline-block;
+            animation: loader10m 0.6s ease-in-out infinite;
+        }
+        .loader10:before {
+            content: "";
+            position: absolute;
+            top: 0px;
+            left: -20px; /* 수정: 애니메이션이 말풍선 안에 있게 조정 */
+            height: 12px;
+            width: 12px;
+            border-radius: 12px;
+            animation: loader10g 0.6s ease-in-out infinite;
+        }
+        .loader10:after {
+            content: "";
+            position: absolute;
+            top: 0px;
+            left: 20px; /* 수정: 애니메이션이 말풍선 안에 있게 조정 */
+            height: 12px;
+            width: 12px;
+            border-radius: 12px;
+            animation: loader10d 0.6s ease-in-out infinite;
+        }
+        @keyframes loader10g {
+            0% { background-color: rgb(239, 221, 204); }
+            25% { background-color: rgb(238, 176, 83); }
+            50% { background-color: rgb(239, 221, 204); }
+            75% { background-color: rgb(239, 221, 204); }
+            100% { background-color: rgb(239, 221, 204); }
+        }
+        @keyframes loader10m {
+            0% { background-color: rgb(239, 221, 204); }
+            25% { background-color: rgb(239, 221, 204); }
+            50% { background-color: rgb(238, 176, 83); }
+            75% { background-color: rgb(239, 221, 204); }
+            100% { background-color: rgb(239, 221, 204); }
+        }
+        @keyframes loader10d {
+            0% { background-color: rgb(239, 221, 204); }
+            25% { background-color: rgb(239, 221, 204); }
+            50% { background-color: rgb(239, 221, 204); }
+            75% { background-color: rgb(238, 176, 83); }
+            100% { background-color: rgb(239, 221, 204); }
+        }
+        /* 로더가 잘 맞도록 하는 CSS 추가 */
+        .message.bot.loading {
+            display: flex;
+            align-items: center;
+            padding-right: 30px; /* 로더가 말풍선 안에 잘 맞도록 패딩 조정 */
+        }
     </style>
     <script src="https://translate.google.com/translate_a/element.js?cb=initTranslate"></script>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -250,7 +307,7 @@
         return data[0][0][0];
     }
 
-    function addMessage(message, className, callback) {
+    async function addMessage(message, className, callback, useTypingEffect = true) {
         const chatBox = document.getElementById('chat-box');
         const messageContainer = document.createElement('div');
         messageContainer.className = `message-container ${className}`;
@@ -276,85 +333,146 @@
         chatBox.appendChild(messageContainer);
         chatBox.scrollTop = chatBox.scrollHeight;
 
-        typeMessage(message, messageElement, () => {
+        if (useTypingEffect) {
+            typeMessage(message, messageElement, () => {
+                if (callback) callback(messageElement);
+            });
+        } else {
+            messageElement.innerHTML = marked.parse(message); // 마크다운을 HTML로 변환
             if (callback) callback(messageElement);
-        });
+        }
     }
 
     async function typeMessage(text, element, callback) {
         const lines = text.split('\n');
+        let typedText = '';
         for (let i = 0; i < lines.length; i++) {
             for (let j = 0; j < lines[i].length; j++) {
-                element.innerHTML += lines[i][j];
-                await new Promise(resolve => setTimeout(resolve, 10)); // 타이핑 속도 조절
+                typedText += lines[i][j];
+                element.innerHTML = marked.parse(typedText);
+                await new Promise(resolve => setTimeout(resolve, 8)); // 타이핑 속도 조절
                 const chatBox = document.getElementById('chat-box');
                 chatBox.scrollTop = chatBox.scrollHeight; // 스크롤을 항상 아래로 유지
             }
+            typedText += '\n'; // 줄바꿈 추가
         }
         if (callback) callback();
     }
 
+
     async function sendMessage() {
         const userInput = document.getElementById('user-input');
+        const sendButton = document.getElementById('send-button');
         const message = userInput.value;
         if (message.trim() === '') return;
 
         addMessage(message, 'user');
         userInput.value = '';
 
-        addMessage('', 'bot', async (botMessageElement) => {
-            try {
-                const response = await fetch('http://localhost:9000/ask', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        message: message,
-                        sender: userIdTime
-                    })
-                });
+        // 입력 박스와 버튼 비활성화
+        userInput.disabled = true;
+        sendButton.disabled = true;
 
-                const reader = response.body.getReader();
-                const decoder = new TextDecoder();
+        await sleep(1);
+        // 로딩 메시지 추가
+        const loadingMessageElement = document.createElement('div');
+        loadingMessageElement.className = 'message-container bot';
 
-                let bufferedText = "";
+        const senderElement = document.createElement('div');
+        senderElement.className = 'sender';
+        senderElement.textContent = '트래블러'; // 봇의 이름 표시
 
-                while (true) {
-                    const { value, done } = await reader.read();
-                    if (done) break;
+        const loadingMessage = document.createElement('div');
+        loadingMessage.className = 'message bot loading';
+        loadingMessage.innerHTML = '답변을 생성 중입니다. 잠시만 기다려주세요.<div class="loader10"></div>';
 
-                    const text = decoder.decode(value, { stream: true });
-                    for (let char of text) {
-                        bufferedText += char;
-                        botMessageElement.innerHTML = marked.parse(bufferedText);
-                        const chatBox = document.getElementById('chat-box');
-                        chatBox.scrollTop = chatBox.scrollHeight; // 스크롤을 항상 아래로 유지
-                    }
-                }
-            } catch (error) {
-                console.error('Error sending message:', error);
-                botMessageElement.innerHTML = "응답을 받아오는 중 오류가 발생했습니다.";
-            }
-        });
-    }
+        loadingMessageElement.appendChild(senderElement);
+        loadingMessageElement.appendChild(loadingMessage);
+        document.getElementById('chat-box').appendChild(loadingMessageElement);
+        document.getElementById('chat-box').scrollTop = document.getElementById('chat-box').scrollHeight;
 
-    async function fetchLocation() {
-        const url = 'http://ip-api.com/json/?fields=status,message,country,city,lat,lon,query';
         try {
-            const response = await fetch(url);
-            const data = await response.json();
-            if (data.status === 'success') {
-                const locationMessage = `현재 위치 ${data.country} ${data.city}을 기준으로 답변해드릴게요.\n(위도: ${data.lat}, 경도: ${data.lon})`;
-                addMessage(locationMessage, 'bot');
-            } else {
-                addMessage('위치 정보를 가져올 수 없습니다.', 'bot');
+            const response = await fetch('http://localhost:9000/ask', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    message: message,
+                    sender: userIdTime
+                })
+            });
+
+            await sleep(2);
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+
+            let bufferedText = "";
+
+            // 로딩 메시지 제거
+            loadingMessageElement.remove();
+
+            // 새로운 봇 메시지 컨테이너 생성
+            const botMessageContainer = document.createElement('div');
+            botMessageContainer.className = 'message-container bot';
+            const botMessageElement = document.createElement('div');
+            botMessageElement.className = 'message bot';
+
+            const botSenderElement = document.createElement('div');
+            botSenderElement.className = 'sender';
+            botSenderElement.textContent = '트래블러';
+
+            botMessageContainer.appendChild(botSenderElement);
+            botMessageContainer.appendChild(botMessageElement);
+            document.getElementById('chat-box').appendChild(botMessageContainer);
+            document.getElementById('chat-box').scrollTop = document.getElementById('chat-box').scrollHeight;
+
+            while (true) {
+                const { value, done } = await reader.read();
+                if (done) break;
+
+                const text = decoder.decode(value, { stream: true });
+                for (let char of text) {
+                    bufferedText += char;
+                    botMessageElement.innerHTML = marked.parse(bufferedText);
+                    const chatBox = document.getElementById('chat-box');
+                    chatBox.scrollTop = chatBox.scrollHeight; // 스크롤을 항상 아래로 유지
+                }
             }
         } catch (error) {
-            console.error('Error fetching location:', error);
-            addMessage('위치 정보를 가져오는 중 오류가 발생했습니다.', 'bot');
+            // 로딩 메시지 제거
+            loadingMessageElement.remove();
+            let botMessageElement;
+            addMessage('', 'bot', (element) => {
+                botMessageElement = element;
+            });
+            console.error('Error sending message:', error);
+            botMessageElement.innerHTML = "응답을 받아오는 중 오류가 발생했습니다.";
+        } finally {
+            // 입력 박스와 버튼 다시 활성화
+            userInput.disabled = false;
+            sendButton.disabled = false;
+            userInput.focus();
         }
     }
+
+
+    // async function fetchLocation() {
+    //     const url = 'http://ip-api.com/json/?fields=status,message,country,city,lat,lon,query';
+    //     try {
+    //         const response = await fetch(url);
+    //         const data = await response.json();
+    //         if (data.status === 'success') {
+    //             const locationMessage = `현재 위치 ${data.country} ${data.city}을 기준으로 답변해드릴게요.\n(위도: ${data.lat}, 경도: ${data.lon})`;
+    //             addMessage(locationMessage, 'bot');
+    //         } else {
+    //             addMessage('위치 정보를 가져올 수 없습니다.', 'bot');
+    //         }
+    //     } catch (error) {
+    //         console.error('Error fetching location:', error);
+    //         addMessage('위치 정보를 가져오는 중 오류가 발생했습니다.', 'bot');
+    //     }
+    // }
 
     function getCurrentDateTime() {
         const now = new Date();
@@ -404,8 +522,27 @@
                 addMessage('사용자 정보를 가져오는 중 오류가 발생했습니다.', 'bot');
             }
         }
+        addMessage(`
+안녕하세요. 저는 전국(한국)의 축제를 추천, 소개해주는 AI 챗 봇 트래블러입니다.
 
-        addMessage("안녕하세요. 저는 전국(한국)의 축제를 추천, 소개해주는 AI 챗 봇 트래블러입니다. 무엇을 도와드릴까요?", 'bot', fetchLocation);
+질문을 하실 때, 아래의 예시를 참고해 주세요.
+
+## 질문 예시 ##
+1. ### **특정 주제의 축제**
+    - "OO과 관련된 축제"
+
+2. ### **특정 위치에서 가까운 축제**
+    - "OO에서 가까운 축제"
+
+3. ### **특정 장소에서 열리는 축제**
+    - "OO에서 열리는 축제"
+
+4. ### **특정 장소에서 특정 시기에 열리는 축제**
+    - "OO에서 열리는 축제중 O월에 열리는 축제"
+    - "OO에서 열리는 축제중 O월에서  O월사이에 열리는 축제"
+
+5. ### **추가로 추천을 받고 싶으실 때**
+    - "O개 더"`, 'bot', null, false);
         initTranslate(); // 페이지 로드 시 번역 위젯 초기화
     };
 
@@ -417,6 +554,10 @@
 
     function navigateTo(url) {
         window.location.href = url;
+    }
+
+    function sleep(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms*1000));
     }
 
     function handleKeyPress(event) {
@@ -435,18 +576,6 @@
             applyDarkThemeStyles();
         } else {
             applyLightThemeStyles();
-        }
-        deleteAllCookies();
-    }
-
-    function deleteAllCookies() {
-        var cookies = document.cookie.split(";");
-
-        for (var i = 0; i < cookies.length; i++) {
-            var cookie = cookies[i];
-            var eqPos = cookie.indexOf("=");
-            var name = eqPos > -1 ? cookie.substr(0, eqPos) : cookie;
-            document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
         }
     }
 

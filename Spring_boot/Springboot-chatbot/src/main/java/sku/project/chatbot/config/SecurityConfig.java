@@ -21,11 +21,11 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .authorizeHttpRequests(authorizeRequests ->
-                        authorizeRequests
-                                .requestMatchers("/", "/start", "/start.html", "/api/home", "/login**", "/error", "/api/user", "/chatbot", "/chat_history").permitAll()
-                                .anyRequest().authenticated()
-                )
+//                .authorizeHttpRequests(authorizeRequests ->
+//                        authorizeRequests
+//                                .requestMatchers("/", "/start", "/start.html", "/api/home", "/login**", "/error", "/api/user", "/chatbot", "/chat_history").permitAll()
+//                                .anyRequest().authenticated()
+//                )
                 .oauth2Login(oauth2 ->
                         oauth2
                                 .loginPage("/start")
