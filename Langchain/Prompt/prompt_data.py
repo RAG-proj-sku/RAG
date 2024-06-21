@@ -102,9 +102,8 @@ And output should be below format. Must write num first.
 - **주소:** {address}  
 
 ### 이벤트 소개
-{description}
-
-{event_name}는 여러분에게 다양한 경험을 선사할 것입니다. {location}에서 열리는 이 이벤트는 {start_date}에 시작하여 {end_date}에 종료됩니다. {description}을 통해 {location}에서 좋은 시간을 보내실 수 있습니다. {contact}로 문의하거나 웹사이트를 확인해 자세한 정보를 얻을 수 있습니다. 이 특별한 이벤트를 놓치지 마세요!
+- {description}
+- {event_name}는 여러분에게 다양한 경험을 선사할 것입니다. {location}에서 열리는 이 이벤트는 {start_date}에 시작하여 {end_date}에 종료됩니다. {description}을 통해 {location}에서 좋은 시간을 보내실 수 있습니다. {contact}로 문의하거나 웹사이트를 확인해 자세한 정보를 얻을 수 있습니다. 이 특별한 이벤트를 놓치지 마세요!
 반드시 num로 준 숫자를 그대로 사용하세요. 웹사이트가 비어있으면 웹사이트 항목을 출력하지 마세요.
 """
 
