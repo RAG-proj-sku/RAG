@@ -4,6 +4,10 @@ plugins {
 	id 'io.spring.dependency-management' version '1.1.5'
 }
 
+java {
+	sourceCompatibility = JavaVersion.VERSION_17
+	targetCompatibility = JavaVersion.VERSION_17
+}
 group = 'sku.project'
 version = '0.0.1-SNAPSHOT'
 

@@ -5,6 +5,7 @@
       <excludeFolder url="file://$MODULE_DIR$/.venv" />
       <excludeFolder url="file://$MODULE_DIR$/FastAPI/.venv" />
     </content>
+    <orderEntry type="jdk" jdkName="Python 3.10 (RAG)" jdkType="Python SDK" />
     <orderEntry type="sourceFolder" forTests="false" />
     <orderEntry type="module" module-name="Langchain" />
   </component>

@@ -351,7 +351,6 @@
         userInput.disabled = true;
         sendButton.disabled = true;
 
-        await sleep(1);
         // 로딩 메시지 추가
         const loadingMessageElement = document.createElement('div');
         loadingMessageElement.className = 'message-container bot';
@@ -381,7 +380,7 @@
                 })
             });
 
-            await sleep(2);
+            await sleep(3);
             const reader = response.body.getReader();
             const decoder = new TextDecoder();
 

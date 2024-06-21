@@ -8,6 +8,7 @@ echo "AIRFLOW_UID=$(id -u)" >> .env
 ## OPENAI_API_KEY
 ```yaml
 OPENAI_API_KEY="Your API Key"
+Model_name = "gpt-3.5-turbo"
 ```
 ## PGVECTOR_VALUES
 ```yaml

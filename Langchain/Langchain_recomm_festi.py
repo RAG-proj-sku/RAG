@@ -38,13 +38,13 @@ async def langchain(question, session_id,count=0,checked_message=False):
     if not checked_message:
         check_recom = PromptTemplate(template=check_recommend_prompt(),
                                      input_variables=["question"]).format(question=question)
-        check = llm.invoke(check_recom).content
+        check = (await llm.ainvoke(check_recom)).content
     print(check)
     if checked_message or check == 'Yes' and count<2:
         print(question)
         prompt = PromptTemplate(template=extract_list_from_question(),
                                 input_variables=["question"]).format(question=question)
-        prompt_res = [item.strip() for item in llm.invoke(prompt).content[1:-1].split(",")]
+        prompt_res = [item.strip() for item in (await llm.ainvoke(prompt)).content[1:-1].split(",")]
         print(prompt_res)
         sql = create_sql(prompt_res)
         if sql==False:
@@ -63,11 +63,12 @@ async def langchain(question, session_id,count=0,checked_message=False):
         """
         flag = False
         if prompt_res[2] != 'X':
-            cur.execute(sql[0])
-            rows = cur.fetchall()
+            # cur.execute(sql[0])
+            # rows = cur.fetchall()
+            rows = await execute_sql(cur,sql[0])
             if (prompt_res[5])>len(rows):
                 await save_question(redis_client,session_id,question)
-                async for con in async_normal_string(f"요청값[{prompt_res[5]}]이 검색 결과인 {len(rows)}보다 큽니다. 질문을 수정해 주세요.\n", session_id, redis_client):
+                async for con in async_normal_string(f"요청값이 검색 결과인 {len(rows)}보다 큽니다. 질문을 수정해 주세요.\n", session_id, redis_client):
                     yield con
                 return
 
@@ -85,11 +86,12 @@ async def langchain(question, session_id,count=0,checked_message=False):
                 await read_and_save(session_id, redis_client)
 
         if prompt_res[2] == 'X' or flag:
-            cur.execute(sql[1])
-            rows = cur.fetchall()
+            # cur.execute(sql[1])
+            # rows = cur.fetchall()
+            rows = await execute_sql(cur,sql[1])
             if (prompt_res[5])>len(rows):
                 await save_question(redis_client,session_id,question)
-                async for con in async_normal_string(f"요청값[{prompt_res[5]}]이 검색 결과인 {len(rows)}보다 큽니다. 질문을 수정해 주세요.\n", session_id, redis_client):
+                async for con in async_normal_string(f"요청값이 검색 결과인 {len(rows)}보다 큽니다. 질문을 수정해 주세요.\n", session_id, redis_client):
                     yield con
                 return
 
@@ -119,7 +121,7 @@ async def langchain(question, session_id,count=0,checked_message=False):
                 HumanMessage(content=question),
             ]
         )
-        res = llm.invoke(template.messages).content
+        res = (await llm.ainvoke(template.messages)).content
         print(res)
         flag = False
         if res[:3]=='Yes' and count<2:
@@ -133,28 +135,23 @@ async def langchain(question, session_id,count=0,checked_message=False):
             Questions: {questions}
             """
             formatted_prompt = PromptTemplate(template=prompt, input_variables=["questions"]).format(questions=question_history)
-            check = llm.invoke(formatted_prompt).content
+            check = (await llm.ainvoke(formatted_prompt)).content
             if check !='No':
                 question = check + f"[{question}]"
                 flag = True
             if flag:
+                # prompt = PromptTemplate(template=trans_question(),
+                #                         input_variables=["question"]).format(question=question)
+                # question=llm.invoke(prompt).content
+                # prompt = PromptTemplate(template=tran_question_addition(),
+                #                         input_variables=["question"]).format(question=question)
+                # question = llm.invoke(prompt).content
                 prompt = PromptTemplate(template=trans_question(),
                                         input_variables=["question"]).format(question=question)
-                question=llm.invoke(prompt).content
-                # def adjust_numbers_in_question(question):
-                #     numbers = list(map(int, re.findall(r'\d+', question)))
-                #     if len(numbers) == 3:
-                #         first_number = numbers[0] + numbers[1]
-                #         second_number = numbers[-1]
-                #     else:
-                #         first_number = numbers[2]
-                #         second_number = numbers[3]
-                #     new_question = re.sub(r'(\d+번부터 \d+개)', f'{first_number}번부터 {second_number}개', question)
-                #     return new_question[:new_question.find('[')]
-                # question = adjust_numbers_in_question(question)
+                question = (await llm.ainvoke(prompt)).content
                 prompt = PromptTemplate(template=tran_question_addition(),
                                         input_variables=["question"]).format(question=question)
-                question = llm.invoke(prompt).content
+                question = (await llm.ainvoke(prompt)).content
                 async for i in langchain(question,session_id,count+1,True):
                     yield i
         if res=='No' or count>=2 or not flag:

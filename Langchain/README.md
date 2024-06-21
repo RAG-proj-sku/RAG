@@ -49,3 +49,8 @@ Langchain의 하위 폴더를 모듈로 인식하지 못하는 경우를 위해 
 langchain을 stream방식으로 전달하기 위해 비동기 방식으로 변경<br>
 축제 추천의 경우 history는 스트리밍 방식으로 db에 임시 저장 --> main history db에 저장.<br>
 이제 Langchain이 직접 환경변수를 가져오지 않음.
+
+24.06.21<br>
+마무리 작업
+- fastapi를 uvicorn으로 실행 -> 처리가 오래 걸리는 부분을 비동기로 처리하도록 변경(invoke -> ainvoke)
+- 현재 폴더의 .env는 사용하지 않음.
