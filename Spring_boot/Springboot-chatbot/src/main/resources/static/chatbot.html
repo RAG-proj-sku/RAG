@@ -373,23 +373,6 @@
         userInput.disabled = true;
         sendButton.disabled = true;
 
-        // 로딩 메시지 추가
-        const loadingMessageElement = document.createElement('div');
-        loadingMessageElement.className = 'message-container bot';
-
-        const senderElement = document.createElement('div');
-        senderElement.className = 'sender';
-        senderElement.textContent = '트래블러'; // 봇의 이름 표시
-
-        const loadingMessage = document.createElement('div');
-        loadingMessage.className = 'message bot loading';
-        loadingMessage.innerHTML = '답변을 생성 중입니다. 잠시만 기다려주세요.<div class="loader10"></div>';
-
-        loadingMessageElement.appendChild(senderElement);
-        loadingMessageElement.appendChild(loadingMessage);
-        document.getElementById('chat-box').appendChild(loadingMessageElement);
-        document.getElementById('chat-box').scrollTop = document.getElementById('chat-box').scrollHeight;
-
         try {
             const response = await fetch('http://localhost:9000/ask', {
                 method: 'POST',
@@ -402,7 +385,25 @@
                 })
             });
 
-            await sleep(3);
+            await sleep(1)
+            // 로딩 메시지 추가
+            const loadingMessageElement = document.createElement('div');
+            loadingMessageElement.className = 'message-container bot';
+
+            const senderElement = document.createElement('div');
+            senderElement.className = 'sender';
+            senderElement.textContent = '트래블러'; // 봇의 이름 표시
+
+            const loadingMessage = document.createElement('div');
+            loadingMessage.className = 'message bot loading';
+            loadingMessage.innerHTML = '답변을 생성 중입니다. 잠시만 기다려주세요.<div class="loader10"></div>';
+
+            loadingMessageElement.appendChild(senderElement);
+            loadingMessageElement.appendChild(loadingMessage);
+            document.getElementById('chat-box').appendChild(loadingMessageElement);
+            document.getElementById('chat-box').scrollTop = document.getElementById('chat-box').scrollHeight;
+
+            await sleep(2);
             const reader = response.body.getReader();
             const decoder = new TextDecoder();
 
