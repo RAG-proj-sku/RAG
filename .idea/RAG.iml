@@ -8,6 +8,7 @@
     <orderEntry type="jdk" jdkName="Python 3.10 (RAG)" jdkType="Python SDK" />
     <orderEntry type="sourceFolder" forTests="false" />
     <orderEntry type="module" module-name="Langchain" />
+    <orderEntry type="module" module-name="novel" />
   </component>
   <component name="PyDocumentationSettings">
     <option name="format" value="PLAIN" />

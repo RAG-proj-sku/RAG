@@ -4,6 +4,7 @@
     <modules>
       <module fileurl="file://$PROJECT_DIR$/Langchain/.idea/Langchain.iml" filepath="$PROJECT_DIR$/Langchain/.idea/Langchain.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/RAG.iml" filepath="$PROJECT_DIR$/.idea/RAG.iml" />
+      <module fileurl="file://$PROJECT_DIR$/../../novel/.idea/novel.iml" filepath="$PROJECT_DIR$/../../novel/.idea/novel.iml" />
     </modules>
   </component>
 </project>

@@ -66,7 +66,7 @@ async def langchain(question, session_id,count=0,checked_message=False):
             # cur.execute(sql[0])
             # rows = cur.fetchall()
             rows = await execute_sql(cur,sql[0])
-            if (prompt_res[5])>len(rows):
+            if (prompt_res[5])>=len(rows):
                 await save_question(redis_client,session_id,question)
                 async for con in async_normal_string(f"요청값이 검색 결과인 {len(rows)}보다 큽니다. 질문을 수정해 주세요.\n", session_id, redis_client):
                     yield con
@@ -89,7 +89,7 @@ async def langchain(question, session_id,count=0,checked_message=False):
             # cur.execute(sql[1])
             # rows = cur.fetchall()
             rows = await execute_sql(cur,sql[1])
-            if (prompt_res[5])>len(rows):
+            if (prompt_res[5])>=len(rows):
                 await save_question(redis_client,session_id,question)
                 async for con in async_normal_string(f"요청값이 검색 결과인 {len(rows)}보다 큽니다. 질문을 수정해 주세요.\n", session_id, redis_client):
                     yield con
